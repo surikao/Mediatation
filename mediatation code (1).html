@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mediatation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .flower-growth {
+            transition: all 0.5s ease-in-out;
+        }
+        .emotion-btn:hover {
+            transform: scale(1.05);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .garden-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 12px;
+        }
+        .mini-garden-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 8px;
+        }
+        body {
+            background: linear-gradient(135deg, #CDDBF9 0%, #FFEDEA 100%);
+        }
+        .modal-overlay {
+            background: rgba(44, 44, 52, 0.5);
+        }
+        .garden-modal {
+            transform: scale(0.9);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        .garden-modal.active {
+            transform: scale(1);
+            opacity: 1;
+        }
+        .notification {
+            transform: translateY(-100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        /* Кастомные цвета из палитры */
+        .bg-primary { background-color: #DD1616; }
+        .bg-secondary { background-color: #FFD59E; }
+        .bg-accent { background-color: #FFBDE8; }
+        .bg-light { background-color: #FFF9FD; }
+        .bg-blue { background-color: #99B0ED; }
+        .bg-cream { background-color: #FFEDEA; }
+        .bg-coral { background-color: #FAAB94; }
+        .bg-yellow { background-color: #FFDE94; }
+        .bg-pastel-blue { background-color: #CDDBF9; }
+        .bg-dark { background-color: #2C2C34; }
+        
+        .text-primary { color: #DD1616; }
+        .text-secondary { color: #FFD59E; }
+        .text-accent { color: #FFBDE8; }
+        .text-blue { color: #99B0ED; }
+        .text-coral { color: #FAAB94; }
+        .text-yellow { color: #FFDE94; }
+        .text-dark { color: #2C2C34; }
+        
+        .border-primary { border-color: #DD1616; }
+        .border-secondary { border-color: #FFD59E; }
+        .border-accent { border-color: #FFBDE8; }
+        .border-blue { border-color: #99B0ED; }
+        .border-coral { border-color: #FAAB94; }
+        .border-yellow { border-color: #FFDE94; }
+        .border-dark { border-color: #2C2C34; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Уведомления -->
+    <div id="notificationContainer" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md px-4">
+        <!-- Уведомления будут появляться здесь -->
+    </div>
+
+    <div class="container mx-auto px-4 py-8 max-w-md">
+        <!-- Заголовок -->
+        <header class="text-center mb-8 fade-in">
+            <h1 class="text-3xl font-bold text-dark mb-2">🌿 Mediatation</h1>
+            <p class="text-dark/70">Ваше пространство для осознанности</p>
+        </header>
+
+        <!-- Навигация -->
+        <nav class="flex justify-around mb-8 bg-light rounded-2xl shadow-sm p-2">
+            <button onclick="showSection('emotions')" class="tab-btn px-4 py-2 rounded-xl transition-colors text-dark hover:bg-blue/30">Эмоции</button>
+            <button onclick="showSection('focus')" class="tab-btn px-4 py-2 rounded-xl transition-colors text-dark hover:bg-blue/30">Фокус</button>
+            <button onclick="showSection('meditation')" class="tab-btn px-4 py-2 rounded-xl transition-colors text-dark hover:bg-blue/30">Медитация</button>
+        </nav>
+
+        <!-- Секция эмоций -->
+        <section id="emotions" class="section bg-light rounded-2xl shadow-sm p-6 mb-6 fade-in">
+            <h2 class="text-xl font-semibold text-dark mb-4">📖 Дневник эмоций</h2>
+            
+            <div class="mb-4">
+                <label class="block text-dark mb-2">Как вы себя чувствуете сегодня?</label>
+                <div class="grid grid-cols-4 gap-2 mb-4">
+                    <button class="emotion-btn bg-blue/20 hover:bg-blue/30 p-3 rounded-xl transition-all border border-blue/30" onclick="selectEmotion('радость')">
+                        <div class="text-2xl">😊</div>
+                        <div class="text-xs mt-1 text-dark">Радость</div>
+                    </button>
+                    <button class="emotion-btn bg-blue/20 hover:bg-blue/30 p-3 rounded-xl transition-all border border-blue/30" onclick="selectEmotion('спокойствие')">
+                        <div class="text-2xl">😌</div>
+                        <div class="text-xs mt-1 text-dark">Спокойствие</div>
+                    </button>
+                    <button class="emotion-btn bg-accent/20 hover:bg-accent/30 p-3 rounded-xl transition-all border border-accent/30" onclick="selectEmotion('грусть')">
+                        <div class="text-2xl">😔</div>
+                        <div class="text-xs mt-1 text-dark">Грусть</div>
+                    </button>
+                    <button class="emotion-btn bg-accent/20 hover:bg-accent/30 p-3 rounded-xl transition-all border border-accent/30" onclick="selectEmotion('тревога')">
+                        <div class="text-2xl">😰</div>
+                        <div class="text-xs mt-1 text-dark">Тревога</div>
+                    </button>
+                    <button class="emotion-btn bg-blue/20 hover:bg-blue/30 p-3 rounded-xl transition-all border border-blue/30" onclick="selectEmotion('любовь')">
+                        <div class="text-2xl">❤️</div>
+                        <div class="text-xs mt-1 text-dark">Любовь</div>
+                    </button>
+                    <button class="emotion-btn bg-accent/20 hover:bg-accent/30 p-3 rounded-xl transition-all border border-accent/30" onclick="selectEmotion('злость')">
+                        <div class="text-2xl">😠</div>
+                        <div class="text-xs mt-1 text-dark">Злость</div>
+                    </button>
+                    <button class="emotion-btn bg-blue/20 hover:bg-blue/30 p-3 rounded-xl transition-all border border-blue/30" onclick="selectEmotion('удивление')">
+                        <div class="text-2xl">😲</div>
+                        <div class="text-xs mt-1 text-dark">Удивление</div>
+                    </button>
+                    <button class="emotion-btn bg-accent/20 hover:bg-accent/30 p-3 rounded-xl transition-all border border-accent/30" onclick="selectEmotion('благодарность')">
+                        <div class="text-2xl">🙏</div>
+                        <div class="text-xs mt-1 text-dark">Благодарность</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-dark mb-2">Что вызвало эту эмоцию?</label>
+                <textarea id="emotionNotes" placeholder="Опишите, что произошло..." 
+                          class="w-full p-3 border border-blue/30 rounded-xl focus:ring-2 focus:ring-blue/50 focus:border-transparent bg-white"></textarea>
+            </div>
+
+            <button onclick="saveEmotion()" class="w-full bg-blue hover:bg-blue/90 text-white py-3 rounded-xl font-semibold transition-colors shadow-sm">
+                Сохранить запись
+            </button>
+
+            <!-- Последние записи -->
+            <div id="recentEntries" class="mt-6 space-y-3">
+                <h3 class="font-semibold text-dark">Последние записи:</h3>
+                <!-- Записи будут добавляться здесь -->
+            </div>
+        </section>
+
+        <!-- Секция фокусировки -->
+        <section id="focus" class="section hidden bg-light rounded-2xl shadow-sm p-6 mb-6">
+            <h2 class="text-xl font-semibold text-dark mb-4">🌻 Таймер фокусировки</h2>
+            
+            <div class="text-center mb-6">
+                <div class="bg-blue/10 rounded-xl p-4 mb-4 border border-blue/20">
+                    <div id="timerDisplay" class="text-3xl font-mono font-bold text-dark mb-2">25:00</div>
+                    <div class="text-dark/70">Минут фокусировки</div>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="startFocusTimer(25)" class="w-full bg-blue hover:bg-blue/90 text-white py-3 rounded-xl transition-colors font-semibold shadow-sm">
+                    🌸 25 минут
+                </button>
+                <button onclick="startFocusTimer(50)" class="w-full bg-coral hover:bg-coral/90 text-white py-3 rounded-xl transition-colors font-semibold shadow-sm">
+                    🌺 50 минут
+                </button>
+                <button onclick="startFocusTimer(90)" class="w-full bg-accent hover:bg-accent/90 text-white py-3 rounded-xl transition-colors font-semibold shadow-sm">
+                    🌹 90 минут
+                </button>
+            </div>
+
+            <button id="cancelTimer" onclick="cancelFocusTimer()" class="w-full bg-dark/20 hover:bg-dark/30 text-dark py-3 rounded-xl mt-4 hidden transition-colors font-semibold shadow-sm">
+                Прервать сессию
+            </button>
+
+            <!-- Кнопка для открытия сада -->
+            <button id="viewGardenBtn" onclick="showGardenModal()" class="w-full bg-blue hover:bg-blue/90 text-white py-3 rounded-xl mt-4 hidden transition-colors font-semibold shadow-sm">
+                🌷 Посмотреть сад
+            </button>
+
+            <!-- Мини-сад в секции фокусировки -->
+            <div class="mt-8 border-t border-blue/20 pt-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-dark">🌷 Ваш сад</h3>
+                    <span class="text-sm text-dark/70" id="miniGardenStats">0 цветков</span>
+                </div>
+                
+                <div id="miniFlowerGarden" class="mini-garden-grid mb-4">
+                    <!-- Мини-цветы будут появляться здесь -->
+                    <div class="text-center text-dark/40 p-2 col-span-full">
+                        <div class="text-xl">🌱</div>
+                        <div class="text-xs mt-1">Сад пуст</div>
+                    </div>
+                </div>
+
+                <div class="bg-blue/10 rounded-xl p-3 border border-blue/20">
+                    <p class="text-xs text-dark/80 text-center">
+                        Завершайте сессии фокусировки, чтобы выращивать цветы!
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-6 bg-blue/10 rounded-xl p-4 border border-blue/20">
+                <h3 class="font-semibold text-dark mb-2">💡 Как это работает</h3>
+                <p class="text-sm text-dark/80">
+                    Завершите сессию фокусировки до конца - и в вашем саду вырастет новый цветок! 
+                    Каждая продолжительность даёт уникальный цветок.
+                </p>
+            </div>
+        </section>
+
+        <!-- Секция медитации -->
+        <section id="meditation" class="section hidden bg-light rounded-2xl shadow-sm p-6 mb-6">
+            <h2 class="text-xl font-semibold text-dark mb-4">🧘 Таймер медитации</h2>
+            
+            <div class="text-center mb-6">
+                <div class="bg-blue/10 rounded-xl p-4 mb-4 border border-blue/20">
+                    <div id="meditationTimerDisplay" class="text-3xl font-mono font-bold text-dark mb-2">10:00</div>
+                    <div class="text-dark/70">Минут медитации</div>
+                </div>
+            </div>
+
+            <div class="space-y-3 mb-4">
+                <button onclick="startMeditationTimer(10)" class="w-full bg-blue hover:bg-blue/90 text-white py-3 rounded-xl transition-colors font-semibold shadow-sm">
+                    🕊️ 10 минут
+                </button>
+                <button onclick="startMeditationTimer(20)" class="w-full bg-coral hover:bg-coral/90 text-white py-3 rounded-xl transition-colors font-semibold shadow-sm">
+                    🕊️ 20 минут
+                </button>
+                <button onclick="startMeditationTimer(35)" class="w-full bg-accent hover:bg-accent/90 text-white py-3 rounded-xl transition-colors font-semibold shadow-sm">
+                    🕊️ 35 минут
+                </button>
+            </div>
+
+            <button id="cancelMeditationTimer" onclick="cancelMeditationTimer()" class="w-full bg-dark/20 hover:bg-dark/30 text-dark py-3 rounded-xl mb-4 hidden transition-colors font-semibold shadow-sm">
+                Завершить медитацию
+            </button>
+
+            <div class="bg-blue/10 rounded-xl p-4 border border-blue/20">
+                <h3 class="font-semibold text-dark mb-2">💡 Совет для медитации</h3>
+                <p class="text-sm text-dark/80" id="meditationTip">Сосредоточьтесь на дыхании. Вдох - живот расширяется, выдох - мягко сокращается.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Модальное окно сада -->
+    <div id="gardenModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0" onclick="hideGardenModal()"></div>
+        <div class="garden-modal absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-md bg-light rounded-2xl shadow-xl p-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-dark">🌷 Ваш сад фокусировки</h2>
+                <button onclick="hideGardenModal()" class="text-dark/70 hover:text-dark text-2xl">
+                    ×
+                </button>
+            </div>
+            
+            <div class="text-center mb-6">
+                <div class="bg-blue/10 rounded-xl p-4 mb-4 border border-blue/20">
+                    <div class="text-2xl font-bold text-dark mb-1" id="modalGardenStats">0 цветков</div>
+                    <div class="text-dark/70">Всего выращено</div>
+                </div>
+            </div>
+
+            <div id="modalFlowerGarden" class="garden-grid mb-6">
+                <!-- Цветы будут появляться здесь -->
+                <div class="text-center text-dark/40 p-4 col-span-full">
+                    <div class="text-4xl">🌱</div>
+                    <div class="text-lg mt-2">Сад пуст</div>
+                    <div class="text-sm mt-1 text-dark/50">Завершите сессии фокусировки, чтобы вырастить цветы!</div>
+                </div>
+            </div>
+
+            <div class="bg-blue/10 rounded-xl p-4 border border-blue/20 mb-4">
+                <h3 class="font-semibold text-dark mb-3">🌼 Виды цветков</h3>
+                <div class="space-y-2 text-sm">
+                    <div class="flex items-center justify-between p-2 bg-white rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">🌸</span>
+                            <span class="text-dark">25 минут фокусировки</span>
+                        </div>
+                        <span class="text-blue font-semibold">Лёгкий</span>
+                    </div>
+                    <div class="flex items-center justify-between p-2 bg-white rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">🌺</span>
+                            <span class="text-dark">50 минут фокусировки</span>
+                        </div>
+                        <span class="text-coral font-semibold">Средний</span>
+                    </div>
+                    <div class="flex items-center justify-between p-2 bg-white rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">🌹</span>
+                            <span class="text-dark">90 минут фокусировки</span>
+                        </div>
+                        <span class="text-accent font-semibold">Сложный</span>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="hideGardenModal()" class="w-full bg-blue hover:bg-blue/90 text-white py-3 rounded-xl font-semibold transition-colors shadow-sm">
+                Закрыть сад
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Данные приложения
+        let emotions = JSON.parse(localStorage.getItem('mediatation_emotions')) || [];
+        let focusSessions = JSON.parse(localStorage.getItem('mediatation_focus')) || [];
+        let gardenFlowers = JSON.parse(localStorage.getItem('mediatation_garden')) || [];
+        let currentTimer = null;
+        let currentTimeLeft = 0;
+        let meditationTimer = null;
+        let meditationTimeLeft = 0;
+
+        // Система уведомлений
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notificationContainer');
+            const notificationId = 'notification-' + Date.now();
+            
+            const bgColor = type === 'success' ? 'bg-blue' : 
+                           type === 'warning' ? 'bg-coral' : 
+                           type === 'error' ? 'bg-accent' : 'bg-blue';
+            
+            const notification = document.createElement('div');
+            notification.id = notificationId;
+            notification.className = `notification ${bgColor} text-white p-4 rounded-xl shadow-lg mb-2`;
+            notification.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-lg">${type === 'success' ? '🌟' : type === 'warning' ? '⚠️' : '💡'}</span>
+                        <span class="font-medium">${message}</span>
+                    </div>
+                    <button onclick="closeNotification('${notificationId}')" class="text-white/80 hover:text-white text-lg">
+                        ×
+                    </button>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Анимация появления
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            // Автоматическое закрытие через 5 секунд
+            setTimeout(() => {
+                closeNotification(notificationId);
+            }, 5000);
+        }
+
+        function closeNotification(id) {
+            const notification = document.getElementById(id);
+            if (notification) {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }
+        }
+
+        // Показ секций
+        function showSection(sectionName) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue', 'text-white');
+                btn.classList.add('text-dark', 'hover:bg-blue/30');
+            });
+            
+            document.getElementById(sectionName).classList.remove('hidden');
+            event.target.classList.add('bg-blue', 'text-white');
+            event.target.classList.remove('text-dark', 'hover:bg-blue/30');
+            
+            if (sectionName === 'emotions') {
+                displayRecentEntries();
+            } else if (sectionName === 'focus') {
+                displayMiniGarden();
+            }
+        }
+
+        // Работа с эмоциями
+        let selectedEmotion = '';
+
+        function selectEmotion(emotion) {
+            selectedEmotion = emotion;
+            document.querySelectorAll('.emotion-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-blue/50', 'ring-accent/50');
+            });
+            event.target.classList.add('ring-2');
+            if (emotion === 'радость' || emotion === 'спокойствие' || emotion === 'любовь' || emotion === 'удивление') {
+                event.target.classList.add('ring-blue/50');
+            } else {
+                event.target.classList.add('ring-accent/50');
+            }
+        }
+
+        function saveEmotion() {
+            const notes = document.getElementById('emotionNotes').value;
+            if (!selectedEmotion) {
+                showNotification('Пожалуйста, выберите эмоцию', 'warning');
+                return;
+            }
+
+            const emotionEntry = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString('ru-RU'),
+                emotion: selectedEmotion,
+                notes: notes,
+                timestamp: new Date()
+            };
+
+            emotions.unshift(emotionEntry);
+            localStorage.setItem('mediatation_emotions', JSON.stringify(emotions));
+            
+            document.getElementById('emotionNotes').value = '';
+            selectedEmotion = '';
+            document.querySelectorAll('.emotion-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-blue/50', 'ring-accent/50');
+            });
+            
+            displayRecentEntries();
+            showNotification('Запись сохранена! 🌟', 'success');
+        }
+
+        function displayRecentEntries() {
+            const container = document.getElementById('recentEntries');
+            const recent = emotions.slice(0, 3);
+            
+            if (recent.length === 0) {
+                container.innerHTML = '<h3 class="font-semibold text-dark">Последние записи:</h3><p class="text-dark/50 text-sm">Записей пока нет</p>';
+                return;
+            }
+
+            let html = '<h3 class="font-semibold text-dark">Последние записи:</h3>';
+            recent.forEach(entry => {
+                const isPositive = ['радость', 'спокойствие', 'любовь', 'удивление', 'благодарность'].includes(entry.emotion);
+                const bgColor = isPositive ? 'bg-blue/10' : 'bg-accent/10';
+                const borderColor = isPositive ? 'border-blue/20' : 'border-accent/20';
+                
+                html += `
+                    <div class="${bgColor} ${borderColor} p-3 rounded-xl border">
+                        <div class="flex justify-between items-start">
+                            <span class="font-semibold text-dark">${entry.emotion}</span>
+                            <span class="text-xs text-dark/50">${entry.date}</span>
+                        </div>
+                        <p class="text-sm text-dark/70 mt-1">${entry.notes || 'Без описания'}</p>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // Таймер фокусировки и сад
+        function startFocusTimer(minutes) {
+            if (currentTimer) {
+                clearInterval(currentTimer);
+            }
+
+            currentTimeLeft = minutes * 60;
+            document.getElementById('cancelTimer').classList.remove('hidden');
+            document.getElementById('viewGardenBtn').classList.add('hidden');
+            updateTimerDisplay();
+
+            showNotification(`Таймер фокусировки запущен на ${minutes} минут! 🎯`, 'info');
+
+            currentTimer = setInterval(() => {
+                currentTimeLeft--;
+                updateTimerDisplay();
+
+                if (currentTimeLeft <= 0) {
+                    clearInterval(currentTimer);
+                    currentTimer = null;
+                    document.getElementById('cancelTimer').classList.add('hidden');
+                    
+                    // Добавляем цветок в сад
+                    addFlowerToGarden(minutes);
+                    document.getElementById('viewGardenBtn').classList.remove('hidden');
+                    
+                    // Обновляем мини-сад
+                    displayMiniGarden();
+                    
+                    showNotification(`Отличная работа! Вы вырастили новый цветок! 🌸`, 'success');
+                    
+                    // Предлагаем посмотреть сад
+                    setTimeout(() => {
+                        showNotification('Хотите посмотреть свой сад? Нажмите "Посмотреть сад" 🌷', 'info');
+                    }, 2000);
+                }
+            }, 1000);
+        }
+
+        function cancelFocusTimer() {
+            if (currentTimer) {
+                clearInterval(currentTimer);
+                currentTimer = null;
+                document.getElementById('cancelTimer').classList.add('hidden');
+                document.getElementById('viewGardenBtn').classList.add('hidden');
+                document.getElementById('timerDisplay').textContent = '25:00';
+                showNotification('Сессия прервана. Цветок не вырос. 😔', 'warning');
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(currentTimeLeft / 60);
+            const seconds = currentTimeLeft % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Таймер медитации
+        function startMeditationTimer(minutes) {
+            if (meditationTimer) {
+                clearInterval(meditationTimer);
+            }
+
+            meditationTimeLeft = minutes * 60;
+            document.getElementById('cancelMeditationTimer').classList.remove('hidden');
+            updateMeditationTimerDisplay();
+
+            const tips = [
+                "Наблюдайте за мыслями со стороны, не оценивая их",
+                "Сосредоточьтесь на ощущениях в теле",
+                "Дышите глубоко и медленно",
+                "Расслабьте каждую часть тела по очереди",
+                "Представьте себя у peaceful озера",
+                "Слушайте звуки вокруг без judgment",
+                "Позвольте мыслям приходить и уходить, как облака",
+                "Сосредоточьтесь на точке между бровями"
+            ];
+            
+            document.getElementById('meditationTip').textContent = 
+                tips[Math.floor(Math.random() * tips.length)];
+
+            showNotification(`Медитация началась! ${minutes} минут спокойствия... 🕊️`, 'info');
+
+            meditationTimer = setInterval(() => {
+                meditationTimeLeft--;
+                updateMeditationTimerDisplay();
+
+                if (meditationTimeLeft <= 0) {
+                    clearInterval(meditationTimer);
+                    meditationTimer = null;
+                    document.getElementById('cancelMeditationTimer').classList.add('hidden');
+                    showNotification('Медитация завершена! Отличная работа! 🌈', 'success');
+                }
+            }, 1000);
+        }
+
+        function cancelMeditationTimer() {
+            if (meditationTimer) {
+                clearInterval(meditationTimer);
+                meditationTimer = null;
+                document.getElementById('cancelMeditationTimer').classList.add('hidden');
+                document.getElementById('meditationTimerDisplay').textContent = '10:00';
+                showNotification('Медитация завершена досрочно. 🕊️', 'info');
+            }
+        }
+
+        function updateMeditationTimerDisplay() {
+            const minutes = Math.floor(meditationTimeLeft / 60);
+            const seconds = meditationTimeLeft % 60;
+            document.getElementById('meditationTimerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function addFlowerToGarden(minutes) {
+            let flower = '🌸';
+            let flowerName = '25 минут';
+            if (minutes >= 90) {
+                flower = '🌹';
+                flowerName = '90 минут';
+            } else if (minutes >= 50) {
+                flower = '🌺';
+                flowerName = '50 минут';
+            }
+
+            const flowerData = {
+                id: Date.now(),
+                type: flower,
+                duration: minutes,
+                name: flowerName,
+                date: new Date().toLocaleDateString('ru-RU'),
+                timestamp: new Date()
+            };
+
+            gardenFlowers.push(flowerData);
+            localStorage.setItem('mediatation_garden', JSON.stringify(gardenFlowers));
+        }
+
+        // Мини-сад в основной секции
+        function displayMiniGarden() {
+            const garden = document.getElementById('miniFlowerGarden');
+            const stats = document.getElementById('miniGardenStats');
+            
+            if (gardenFlowers.length === 0) {
+                garden.innerHTML = `
+                    <div class="text-center text-dark/40 p-2 col-span-full">
+                        <div class="text-xl">🌱</div>
+                        <div class="text-xs mt-1">Сад пуст</div>
+                    </div>
+                `;
+                stats.textContent = '0 цветков';
+                return;
+            }
+
+            stats.textContent = `${gardenFlowers.length} ${getRussianWord(gardenFlowers.length, ['цветок', 'цветка', 'цветков'])}`;
+            
+            // Показываем только последние 4 цветка в мини-саду
+            const recentFlowers = gardenFlowers.slice(-4);
+            let html = '';
+            recentFlowers.forEach(flower => {
+                html += `
+                    <div class="text-center p-1 bg-blue/10 rounded-lg border border-blue/20">
+                        <div class="text-lg">${flower.type}</div>
+                        <div class="text-xs text-dark/70 mt-1">${flower.duration}м</div>
+                    </div>
+                `;
+            });
+            garden.innerHTML = html;
+        }
+
+        // Функции для модального окна сада
+        function showGardenModal() {
+            const modal = document.getElementById('gardenModal');
+            const gardenContent = modal.querySelector('.garden-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                gardenContent.classList.add('active');
+            }, 10);
+            displayModalGarden();
+        }
+
+        function hideGardenModal() {
+            const modal = document.getElementById('gardenModal');
+            const gardenContent = modal.querySelector('.garden-modal');
+            gardenContent.classList.remove('active');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function displayModalGarden() {
+            const garden = document.getElementById('modalFlowerGarden');
+            const stats = document.getElementById('modalGardenStats');
+            
+            if (gardenFlowers.length === 0) {
+                garden.innerHTML = `
+                    <div class="text-center text-dark/40 p-4 col-span-full">
+                        <div class="text-4xl">🌱</div>
+                        <div class="text-lg mt-2">Сад пуст</div>
+                        <div class="text-sm mt-1 text-dark/50">Завершите сессии фокусировки, чтобы вырастить цветы!</div>
+                    </div>
+                `;
+                stats.textContent = '0 цветков';
+                return;
+            }
+
+            stats.textContent = `${gardenFlowers.length} ${getRussianWord(gardenFlowers.length, ['цветок', 'цветка', 'цветков'])}`;
+            
+            let html = '';
+            gardenFlowers.forEach(flower => {
+                html += `
+                    <div class="text-center p-3 bg-blue/10 rounded-xl border border-blue/20">
+                        <div class="text-3xl flower-growth">${flower.type}</div>
+                        <div class="text-sm text-dark font-semibold mt-1">${flower.duration} мин</div>
+                        <div class="text-xs text-dark/50">${flower.date}</div>
+                    </div>
+                `;
+            });
+            garden.innerHTML = html;
+        }
+
+        function getRussianWord(number, words) {
+            const cases = [2, 0, 1, 1, 1, 2];
+            return words[(number % 100 > 4 && number % 100 < 20) ? 2 : cases[Math.min(number % 10, 5)]];
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            displayRecentEntries();
+            displayMiniGarden();
+            showSection('emotions');
+        });
+    </script>
+</body>
+</html>
